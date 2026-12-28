@@ -2,7 +2,9 @@
 
 A free, single-file practice app for AI security. It teaches a topic, tests you until you prove you know it, and brings back what you missed.
 
-It is not tied to any one certification. The topics are common ground for anyone securing AI systems, so it can support study for different exams. Always check your own exam's official outline, because no general tool covers everything.
+The topics cover common concepts involved in securing AI systems and can support preparation for different AI security certifications and professional learning goals.
+
+Always check your chosen certification's official exam outline. This tool is a supplementary learning resource, not a substitute for official study materials.
 
 ## Use it
 
@@ -17,7 +19,7 @@ Open `index.html` in a browser. There is nothing to install and no account to cr
 - **Confidence check:** you mark each answer as sure or guessing, and the app lists what you were sure about but got wrong.
 - **Spaced review:** missed questions return on a schedule.
 
-It has 102 questions across 17 topics in 5 areas.
+The current question bank contains 102 questions across 17 topics in 5 areas.
 
 ## Add or change questions
 
@@ -25,8 +27,16 @@ The content is two JSON blocks inside `index.html`, with the ids `topics` and `q
 
 ## How it was made
 
-I designed the learning approach and built the app and its questions with Claude, Anthropic's AI assistant. Key claims were checked against public sources such as NIST and OWASP. If you find a mistake, please open an issue.
+I designed the learning approach and built the app and its questions with Claude, Anthropic's AI assistant. Key claims were checked against public sources such as NIST and OWASP. AI-generated content can contain errors. The material is provided for educational purposes and should be independently verified against authoritative technical documentation. If you find a mistake, please open an issue.
 
-## Please note
+## Disclaimer
 
-This is an independent study tool, not affiliated with or endorsed by any certification body. The questions are original practice items, not real exam questions. Please don't submit questions remembered from an exam.
+This is an independent educational project. It is not affiliated with, endorsed by, or sponsored by any certification body, training provider, or standards organization.
+
+Any certification names or trademarks mentioned belong to their respective owners and are used only to identify relevant areas of study.
+
+All practice questions and explanations are independently developed educational materials. They are not actual certification exam questions.
+
+Please do not submit, reproduce, or distribute actual exam questions, remembered exam content, confidential materials, or proprietary training content.
+
+This application does not guarantee certification success or replace official certification study resources.
