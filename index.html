@@ -26,6 +26,10 @@ select,input[type=date],input[type=number]{min-height:44px;border:1.5px solid va
 <style>
 claude-header{display:flex;align-items:center;gap:12px;padding:8px max(5vw,16px);background:var(--sky);min-height:52px}
 claude-header button{border:0;padding:6px 0;font:600 18px Outfit,Inter,sans-serif}
+#ab{margin-left:auto;font:600 16px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 48px}.about>div{display:grid;gap:12px;align-content:start}.about>.full{grid-column:1/-1;max-width:760px}
+.about ul{margin:0;padding-left:20px;display:grid;gap:8px}.about h3{margin-top:8px}.about a{color:inherit;font-weight:600}
+@media(max-width:680px){.about{grid-template-columns:minmax(0,1fr)}}
 .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
 .hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin-bottom:12px}
 .hero .row{margin-top:20px}
@@ -62,7 +66,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;margin-bottom:8px;pa
 .pick{display:flex;flex-wrap:wrap;gap:8px}.pick button[aria-pressed=true]{background:var(--solid);color:var(--onsolid)}
 label.ck{display:flex;gap:10px;align-items:center;min-height:44px}label.ck input{width:20px;height:20px}
 </style>
-<claude-header><button data-a="home">AI security study trainer</button></claude-header>
+<claude-header><button data-a="home">AI security study trainer</button><button data-a="about" id="ab" hidden>About</button></claude-header>
 <div id="msg" role="status"></div>
 <main id="app"><section class="band sky"><h1>Loading your progress</h1></section></main>
 <script type="application/json" id="topics">[
@@ -312,6 +316,27 @@ async function fill(){const need=short(setup.n,setup.scope);filling={done:0,tota
  const stuck=filling&&sum(short(setup.n,setup.scope));filling=null;if(stuck)say('Claude could not write enough questions just now. Try again in a minute.');if(view==='setup')draw()}
 
 /* views */
+const ABOUT=`<section class="band pale"><div class="about"><div class="full"><h2 id="about" tabindex="-1">About this app</h2>
+<p>A free practice app for AI security. It teaches a topic, tests you until you prove you know it, and brings back what you missed.</p>
+<p>The topics cover common concepts involved in securing AI systems and can support preparation for different AI security certifications and professional learning goals.</p>
+<p>Always check your chosen certification's official exam outline. This tool is a supplementary learning resource, not a substitute for official study materials.</p></div>
+<div><h3>What it does</h3><ul>
+<li><strong>Trainer:</strong> one topic at a time, with an explanation for every option.</li>
+<li><strong>Examiner:</strong> 10, 25 or 50 mixed questions, with feedback only at the end.</li>
+<li><strong>Mock exam:</strong> 20, 40 or 80 questions, forward only and timed. You set the seconds per question.</li>
+<li><strong>Mastery:</strong> a topic is verified after 4 correct in a row, or 8 of the last 10. Guesses and same-day repeats don't count.</li>
+<li><strong>Confidence check:</strong> you mark each answer as sure or guessing, and the app lists what you were sure about but got wrong.</li>
+<li><strong>Spaced review:</strong> missed questions return on a schedule.</li></ul>
+<p>There is nothing to install and no account to create. Your progress stays in your own browser.</p>
+<h3>How it was made</h3>
+<p>I designed the learning approach and built the app and its questions with Claude, Anthropic's AI assistant. Key claims were checked against public sources such as NIST and OWASP. AI-generated content can contain errors. The material is provided for educational purposes and should be independently verified against authoritative technical documentation.</p>
+<p>If you find a mistake, please <a href="https://github.com/doyinhub/ai-security-study-trainer/issues">open an issue</a>. The code, and how to add or change questions, is <a href="https://github.com/doyinhub/ai-security-study-trainer">on GitHub</a>.</p></div>
+<div><h3>Disclaimer</h3>
+<p>This is an independent educational project. It is not affiliated with, endorsed by, or sponsored by any certification body, training provider, or standards organization.</p>
+<p>Any certification names or trademarks mentioned belong to their respective owners and are used only to identify relevant areas of study.</p>
+<p>All practice questions and explanations are independently developed educational materials. They are not actual certification exam questions.</p>
+<p>Please do not submit, reproduce, or distribute actual exam questions, remembered exam content, confidential materials, or proprietary training content.</p>
+<p>This application does not guarantee certification success or replace official certification study resources.</p></div></div></section>`;
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s%3600)/60|0;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 const V={
 home(){const g=P.settings.goal,td=P.days[dkey()]||0,st=streak(),left=daysLeft(),m=T.filter(t=>mastered(t.id)).length,nx=nextOb('auto'),due=dueList().length,rem=T.length-m,cm=[...Q.values()].filter(q=>qs(q)?.cm),e=P.session;
@@ -329,7 +354,7 @@ ${Object.keys(DOM).map(d=>{const o=T.filter(t=>t.id[0]===d);return`<div class="d
 ${cm.length?`<section class="band"><div><h2>Sure, but wrong</h2><p class="soft" style="margin:8px 0 14px">These are the most dangerous gaps on exam day. Each clears once you answer it correctly and are sure.</p><div class="list">${cm.slice(0,8).map(q=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${esc(q.q)}</span><button data-a="train" data-v="${q.ob}">Train ${q.ob}</button></div>`).join('')}</div></div></section>`:''}
 ${P.exams.list.length?`<section class="band"><div><h2 style="margin-bottom:14px">Past exams</h2><div class="list">${P.exams.list.slice(0,10).map((x,i)=>`<div class="row" style="justify-content:space-between"><span><strong>${Math.round(x.ok/x.n*100)}%</strong> on ${x.n} questions, ${x.kind==='mock'?'mock':'examiner'}, ${new Date(x.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>${x.ids?`<button data-a="result" data-v="${i}">Review</button>`:''}</div>`).join('')}</div></div></section>`:''}
 <section class="band"><div class="stackv"><h2>Your plan</h2><div class="row"><label>Exam date<br><input type="date" id="exam" value="${esc(P.settings.exam)}"></label><label>Questions a day<br><input type="number" id="goal" min="5" max="200" value="${g}"></label><label>Seconds a question<br><input type="number" id="secs" min="30" max="180" value="${P.settings.pace}"></label></div>
-<p class="small soft">Verified means 4 correct in a row, or 8 of your last 10. Guesses and same-day repeats don't count toward it. ${mode==='local'?'Progress is saved in this browser only. ':mode==='none'?'Progress is not being saved in this visit. ':''}The bank holds ${Q.size} questions${canWrite()?', and Claude writes more as you use them':''}. Independent study tool. Not affiliated with or endorsed by any certification body.</p></div></section>`},
+<p class="small soft">Verified means 4 correct in a row, or 8 of your last 10. Guesses and same-day repeats don't count toward it. ${mode==='local'?'Progress is saved in this browser only. ':mode==='none'?'Progress is not being saved in this visit. ':''}The bank holds ${Q.size} questions${canWrite()?', and Claude writes more as you use them':''}.</p></div></section>${ABOUT}`},
 train(){const t=S.ob&&TM[S.ob],h=S.ob?hist(S.ob):[];
  const head=(id)=>{const x=TM[id],hh=hist(id);return`<div class="top"><div><strong>${id} ${esc(x.t)}</strong><div class="small soft">${esc(DOM[id[0]][0])}</div></div><div class="row"><span class="pips" role="img" aria-label="${Math.min(4,run(hh))} of 4 in a row">${[0,1,2,3].map(i=>`<i class="${i<run(hh)||mastered(id)?'on':''}"></i>`).join('')}</span><button data-a="home">Stop</button></div></div>`};
  if(S.stage==='done')return`<section class="band"><div class="quiz stackv"><h1 tabindex="-1">${S.scope==='review'?'Reviews are done':'Everything here is verified'}</h1><p>${S.cnt?`${S.right} of ${S.cnt} correct in this session.`:S.scope==='review'?'Nothing is due right now.':'Try an examiner set to test it under time.'}</p><div class="row"><button class="go" data-a="home">Back to the map</button></div></div></section>`;
@@ -361,10 +386,10 @@ result(){const r=P.exams.list[showR],pc=Math.round(r.ok/r.n*100),items=r.ids.map
 const fmtMin=n=>{const m=Math.round(n*P.settings.pace/60);return m>=120?m/60+' hours':m+' min'};
 const opts=(q,ord,p)=>`<p class="stem" tabindex="-1" id="stem">${esc(q.q)}</p><div class="opts">${ord.map((o,i)=>`<button data-a="pick" data-v="${i}" aria-pressed="${p===i}"><span>${'ABCD'[i]}</span><span>${esc(q.o[o])}</span></button>`).join('')}</div>`;
 const confBtns=p=>`<div class="row"><button class="go" data-a="conf" data-v="1" ${p==null?'disabled':''}>I'm sure</button><button data-a="conf" data-v="0" ${p==null?'disabled':''}>I'm guessing</button></div>`;
-function draw(focus=true){clearInterval(tick);app.innerHTML=V[view]();if(focus){scrollTo(0,0);(app.querySelector('[tabindex="-1"]'))?.focus({preventScroll:true})}
+function draw(focus=true){clearInterval(tick);app.innerHTML=V[view]();$('#ab').hidden=view!=='home';if(focus){scrollTo(0,0);(app.querySelector('[tabindex="-1"]'))?.focus({preventScroll:true})}
  if(view==='exam'){const f=()=>{const e=P.session;if(!e.on)return clearInterval(tick);const c=$('#clock');if(!c)return;if(!e.end){c.textContent=fmt((now()-e.start)/1000);return}const l=(e.end-now())/1000;if(l<=0)return grade();c.textContent=fmt(l);const d=Math.round((e.ans.length*P.settings.pace*1000-(now()-e.start))/1000);$('#pace').textContent=d>=-P.settings.pace?'on pace':fmt(-d)+' behind pace'};f();tick=setInterval(f,1000)}}
 function go(){if(mode==='load')return;view='home';S=null;X.end=0;draw()}
-const A={home:go,train:v=>train(v),setup:v=>{setup={kind:v,n:v==='mock'?20:10,timed:true,scope:'all'};view='setup';draw()},size:v=>{setup.n=+v;draw(false)},begin,fill,stopfill(){filling=null;draw(false)},
+const A={home:go,about(){const e=$('#about');if(e){e.focus({preventScroll:true});e.scrollIntoView()}},train:v=>train(v),setup:v=>{setup={kind:v,n:v==='mock'?20:10,timed:true,scope:'all'};view='setup';draw()},size:v=>{setup.n=+v;draw(false)},begin,fill,stopfill(){filling=null;draw(false)},
  resume(){view='exam';X={pick:null};const e=P.session;e.end&&now()>=e.end?grade():draw()},
  pick:v=>{const s=view==='exam'?X:S;s.pick=+v;app.querySelectorAll('.opts button').forEach((b,i)=>b.setAttribute('aria-pressed',i===s.pick));app.querySelectorAll('[data-a=conf]').forEach(b=>b.disabled=false)},
  conf:v=>{const s=view==='exam'?X:S;if(s.pick==null)return;const c=v===undefined?null:+v;view==='exam'?answerExam(c):answerTrain(c)},
